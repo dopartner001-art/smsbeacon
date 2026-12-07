@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy for SMS Beacon</title>
+</head>
+<body>
+
+<h1>Privacy Policy for SMS Beacon</h1>
+
+<p><strong>Effective Date:</strong> December 7, 2026</p>
+
+<p><strong>Application Name:</strong> SMS Beacon</p>
+<p><strong>Package Name:</strong> com.aistudio.smsbeacon.qxrktp</p>
+<p><strong>Developer Contact Email:</strong> smsbeaconhelp@gmail.com</p>
+
+<h2>1. Overview</h2>
+
+<p>SMS Beacon is a personal anti-theft and lost-device recovery application designed to help device owners locate and protect their smartphones when lost or stolen. Your privacy and security are fundamental to our design. Every sensitive permission in SMS Beacon is optional, user-initiated, and clearly disclosed inside the app before access is requested.</p>
+
+<h2>2. Permissions and How They Are Used</h2>
+
+<p>SMS Beacon requests only the permissions strictly required to deliver its anti-theft features:</p>
+
+<p>• SMS &amp; SIM Protection (RECEIVE_SMS, READ_SMS, SEND_SMS, READ_PHONE_STATE):</p>
+
+<p>Used solely to detect your Secret Codeword via offline SMS, send a GPS Google Maps link reply back to the requesting number, send Forgot PIN SMS to your saved Trusted Recovery Number (via selected SIM 1 or SIM 2), detect physical SIM removal for emergency lock and GPS capture, and detect incoming phone calls so security overlays automatically yield during calls. Personal messages, OTPs, call audio, and contacts are never read, collected, or uploaded.</p>
+
+<p>• Location &amp; Background Location (ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_BACKGROUND_LOCATION):</p>
+
+<p>SMS Beacon collects location data even when the app is closed or not in use solely to answer your offline SMS triggers, save SIM Removal trap coordinates, and update your encrypted Track Phone map when Cloud Tracking is explicitly enabled by you. When viewing another linked phone on the "Track Another Phone" screen, foreground GPS is also used locally to calculate real-time distance between your current phone and the tracked device.</p>
+
+<p>• Accessibility Power Shield (AccessibilityService):</p>
+
+<p>Used strictly to prevent unauthorized lock-screen power-off, block Quick Settings tampering (such as turning off Mobile Data, Wi-Fi, Location, or enabling Airplane Mode while locked), and protect Settings or App Info with your Security PIN. SMS Beacon's Accessibility Service never reads passwords, banking apps, personal messages, or third-party screen content, and never performs automated clicks inside other apps.</p>
+
+<p>• Display Over Other Apps (SYSTEM_ALERT_WINDOW), Foreground Services &amp; Notifications (FOREGROUND_SERVICE, FOREGROUND_SERVICE_LOCATION, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS, MODIFY_AUDIO_SETTINGS, WAKE_LOCK, RECEIVE_BOOT_COMPLETED, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS):</p>
+
+<p>Used to display the Fake Power Off shield or the emergency red "LOST PHONE! Return to Owner" alert screen until unlocked with your Security PIN, sound the SIM-removal alarm siren, keep protection active across device reboots, and display persistent Android status notifications while protection services are running.</p>
+
+<h2>3. Data Storage: On-Device vs. Cloud Sync</h2>
+
+<p>• On-Device Only: Your Security PIN, Secret Codeword, Trusted Recovery Number, and local SMS trigger logs are stored locally on your device (including Direct Boot encrypted storage) and are never uploaded to external servers.</p>
+
+<p>• Opt-In Cloud Sync (Google Sign-In &amp; Firebase Firestore): SMS Beacon uses Google Sign-In for user authentication. Only your signed-in email address, generated Device ID, Pairing Code, device model name, battery percentage, protection flags, and opt-in GPS coordinates are stored in encrypted Google Firebase Firestore so you can track or unlink your authorized devices remotely. Access is strictly enforced by Firebase Authentication and Firestore Security Rules so only your account and explicitly paired UIDs can view your device telemetry.</p>
+
+<h2>4. Zero Ads, No Data Brokers &amp; No Third-Party Sharing</h2>
+
+<p>SMS Beacon contains no advertisements, no ad SDKs, and no analytics brokers. We never sell, rent, or share user data with any third parties.</p>
+
+<h2>5. Data Retention and User Deletion Rights</h2>
+
+<p>You may revoke any permission at any time from Android System Settings, disable Cloud Tracking inside the app, or remove/unlink any device directly from the "Track Phone" tab. To request complete deletion of your cloud account data and associated records, contact us at smsbeaconhelp@gmail.com, and we will process your request promptly.</p>
+
+<h2>6. Children's Privacy</h2>
+
+<p>SMS Beacon is a device security utility intended for general audiences and is not directed to children under 13. We do not knowingly collect personal information from children.</p>
+
+<h2>7. Changes to This Privacy Policy</h2>
+
+<p>We may update this Privacy Policy if app features or legal requirements change. Any updates will be published on this page with an updated effective date.</p>
+
+<h2>8. Contact Us</h2>
+
+<p>If you have any questions about this Privacy Policy, app permissions, or data deletion requests, please contact:</p>
+
+<p>Email: smsbeaconhelp@gmail.com</p>
+
+<p>App Package: com.aistudio.smsbeacon.qxrktp</p>
+
+</body>
+</html>
