@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMS Beacon — Web Track Phone Portal</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fbfa;
+      --primary: #0f766e;
+      --primary-dark: #0d5e58;
+      --primary-soft: #ccfbf1;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f766e, #064e3b);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    button, .btn-link {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.08s;
+      min-height: 44px;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-header {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .full { width: 100%; }
+    .hidden { display: none !important; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--primary-soft); color: #065f46; }
+    .pill-warn { background: var(--warn-soft); color: #92400e; }
+    .pill-danger { background: var(--danger-soft); color: #991b1b; }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .alert-box {
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin: 12px 0;
+      border: 1px solid;
+    }
+    .alert-danger {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .alert-info {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #115e59;
+    }
+    .alert-warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    #map {
+      width: 100%;
+      height: 300px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      z-index: 1;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+    .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <h1>SMS Beacon — Web Track Phone</h1>
+        <p>Remote Anti-Theft Map, Live Tracking, Siren &amp; Lost Mode</p>
+      </div>
+      <div id="userControls" class="row hidden">
+        <span id="userEmailBadge" class="muted" style="color:#e2e8f0;font-weight:600;"></span>
+        <button id="signOutBtn" class="btn-header" type="button">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Signed-out Card -->
+    <div id="authCard" class="card">
+      <h2>Sign in to Locate &amp; Control Your Phone</h2>
+      <p class="muted">
+        Sign in with Google. If you sign in with your lost phone's Google account, your phone loads automatically.
+        If using someone else's browser, sign in with any Google account and enter your <strong>Device ID</strong> + <strong>Pairing Code</strong>.
+      </p>
+      <div style="margin-top:14px;">
+        <button id="googleSignInBtn" class="btn-primary full" type="button">
+          Sign in with Google
+        </button>
+      </div>
+      <p id="authErrorBox" class="alert-box alert-danger hidden"></p>
+    </div>
+
+    <!-- Main App Portal -->
+    <div id="portalSection" class="hidden">
+      <!-- Link & Track Device -->
+      <div class="card">
+        <h2>Link &amp; Track Device</h2>
+        <p class="muted" style="margin-top:0;">
+          Enter the Device ID and Pairing Code shown in the SMS Beacon app on your phone.
+        </p>
+        <div class="grid-2">
+          <div>
+            <label for="deviceIdInput">Device ID</label>
+            <input id="deviceIdInput" type="text" placeholder="e.g. DEV-0E5DD3" maxlength="64" />
+          </div>
+          <div>
+            <label for="pairingCodeInput">Pairing Code</label>
+            <input id="pairingCodeInput" type="text" placeholder="6+ character code" maxlength="32" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button id="pairDeviceBtn" class="btn-primary full" type="button">
+            Link &amp; Track Device
+          </button>
+        </div>
+      </div>
+
+      <!-- Linked Devices List -->
+      <div class="card">
+        <div class="row between">
+          <h2 style="margin:0;">Linked Devices (<span id="deviceCount">0</span>)</h2>
+          <button id="refreshListBtn" class="btn-outline" type="button">Refresh</button>
+        </div>
+        <p id="noDevicesText" class="muted" style="margin:10px 0 0;">
+          No devices linked yet. Link one above or sign in with the same Google account as your phone.
+        </p>
+        <div id="deviceChips" class="row" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Selected Device Control & Map -->
+      <div id="devicePanel" class="card hidden">
+        <div class="row between">
+          <div>
+            <h2 id="devTitle" style="margin:0;">Device</h2>
+            <span id="devCodeSub" class="muted"></span>
+          </div>
+          <div class="row">
+            <span id="batteryBadge" class="pill pill-ok">--%</span>
+            <button id="refreshDeviceBtn" class="btn-outline" type="button" title="Single Firestore Read">
+              Sync Now
+            </button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <span id="modeBadge" class="pill pill-ok">Idle (4h Guard)</span>
+          <span id="fakePowerBadge" class="pill pill-warn hidden">Fake Power Off Active</span>
+          <span id="updatedAtText" class="muted"></span>
+        </div>
+
+        <!-- Live Listener Quota Saver Notice -->
+        <div id="liveListenerBanner" class="alert-box alert-info row between hidden">
+          <span id="liveListenerText">Live auto-updates active (auto-pauses after 15m to save quota).</span>
+          <button id="toggleAutoWatchBtn" class="btn-outline" type="button">Pause Auto-Sync</button>
+        </div>
+
+        <!-- SIM Alert Box -->
+        <div id="simAlertBox" class="alert-box alert-danger hidden">
+          <div class="row between">
+            <strong id="simAlertHeading">SIM Security Alert</strong>
+            <button id="dismissSimAlertBtn" class="btn-outline" type="button" style="min-height:34px;padding:4px 10px;border-color:#fca5a5;color:#991b1b;">
+              Dismiss
+            </button>
+          </div>
+          <p id="simAlertBody" style="margin:6px 0 0;font-size:0.9rem;word-break:break-word;"></p>
+        </div>
+
+        <!-- Map Controls -->
+        <div class="row between" style="margin-top:12px;">
+          <div class="row">
+            <button id="toggleLayerBtn" class="btn-outline" type="button">Street View</button>
+            <button id="recenterMapBtn" class="btn-outline" type="button">Center Map</button>
+          </div>
+          <a id="openGmapsLink" class="btn-link btn-secondary" target="_blank" rel="noopener noreferrer">
+            Open Google Maps
+          </a>
+        </div>
+
+        <div id="map"></div>
+        <p id="gpsCoordsText" class="muted" style="margin:8px 0 0;font-family:monospace;"></p>
+
+        <!-- Remote Commands -->
+        <h2 style="margin:18px 0 10px;">Remote Anti-Theft Controls</h2>
+        <div class="grid-2">
+          <button id="toggleLiveBtn" class="btn-primary" type="button">
+            Start Live 8s Tracking (15m)
+          </button>
+          <button id="toggleSirenBtn" class="btn-danger" type="button">
+            Ring Emergency Siren (3m)
+          </button>
+        </div>
+
+        <!-- Lost Mode Card -->
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+          <div class="row between">
+            <h2 style="margin:0;">Lost Mode Lock Screen</h2>
+            <span id="lostModeBadge" class="pill pill-warn hidden">Lost Mode ON</span>
+          </div>
+          <p class="muted" style="margin:6px 0 10px;">
+            Lock the phone screen with your custom message and owner contact number until your Security PIN is entered.
+          </p>
+          <div class="grid-2">
+            <div>
+              <label for="lostMessageInput">Owner Message (max 200 chars)</label>
+              <input id="lostMessageInput" type="text" maxlength="200" placeholder="This phone is lost. Please contact the owner." />
+            </div>
+            <div>
+              <label for="lostContactInput">Contact Number (max 40 chars)</label>
+              <input id="lostContactInput" type="text" maxlength="40" placeholder="+88017XXXXXXXX" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button id="enableLostModeBtn" class="btn-warn" type="button">Activate / Update Lost Mode</button>
+            <button id="clearLostModeBtn" class="btn-outline hidden" type="button">Turn Off Lost Mode</button>
+          </div>
+        </div>
+
+        <!-- Unlink for non-owners -->
+        <div id="unlinkSection" class="hidden" style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;">
+          <button id="unlinkDeviceBtn" class="btn-outline full" type="button" style="color:#dc2626;border-color:#fca5a5;">
+            Unlink This Device From My View
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>SMS Beacon &bull; <a href="./privacy.html">Privacy Policy</a></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      query,
+      where,
+      getDocs,
+      getDoc,
+      onSnapshot,
+      updateDoc,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Exact Firebase project config matching the SMS Beacon Android app
+    const firebaseConfig = {
+      apiKey: "AIzaSyBLvGaR2C1BjEmbIW6iHrDpamDN9l4EGS8",
+      authDomain: "gen-lang-client-0177116388.firebaseapp.com",
+      projectId: "gen-lang-client-0177116388",
+      storageBucket: "gen-lang-client-0177116388.firebasestorage.app",
+      messagingSenderId: "589950889760",
+      appId: "1:589950889760:android:d8e0991f3582651a563145"
+    };
+    const FIRESTORE_DATABASE_ID = "ai-studio-android-phonecha-21be30fa-5476-4aa6-be11-5e30296fae06";
+    const COLLECTION_TRACKED_DEVICES = "trackedDevices";
+    const DEFAULT_LIVE_WINDOW_MS = 15 * 60 * 1000;
+    const DEFAULT_SIREN_WINDOW_MS = 3 * 60 * 1000;
+    const AUTO_WATCH_MAX_MS = 15 * 60 * 1000;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+    const googleProvider = new GoogleAuthProvider();
+
+    // State
+    let currentUser = null;
+    let devices = [];
+    let selectedDeviceCode = null;
+    let deviceUnsubscribe = null;
+    let autoWatchTimer = null;
+    let map = null;
+    let marker = null;
+    let satelliteLayer = null;
+    let streetLayer = null;
+    let isSatellite = true;
+
+    // Elements
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add("hidden"), 3500);
+    }
+
+    function showAuthError(msg) {
+      const box = el("authErrorBox");
+      if (!msg) {
+        box.textContent = "";
+        box.classList.add("hidden");
+      } else {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function stopAutoWatch() {
+      if (deviceUnsubscribe) {
+        deviceUnsubscribe();
+        deviceUnsubscribe = null;
+      }
+      if (autoWatchTimer) {
+        clearTimeout(autoWatchTimer);
+        autoWatchTimer = null;
+      }
+      el("liveListenerBanner").classList.add("hidden");
+    }
+
+    function startAutoWatch(deviceCode) {
+      stopAutoWatch();
+      if (!currentUser || !deviceCode) return;
+
+      el("liveListenerBanner").classList.remove("hidden");
+      el("liveListenerText").textContent = "Live auto-updates active (auto-pauses after 15m to save quota).";
+      el("toggleAutoWatchBtn").textContent = "Pause Auto-Sync";
+
+      deviceUnsubscribe = onSnapshot(
+        doc(db, COLLECTION_TRACKED_DEVICES, deviceCode),
+        (snap) => {
+          if (!snap.exists()) return;
+          const updated = { id: snap.id, ...snap.data() };
+          const idx = devices.findIndex((d) => d.deviceCode === updated.deviceCode);
+          if (idx >= 0) devices[idx] = updated;
+          else devices.unshift(updated);
+          if (selectedDeviceCode === updated.deviceCode) {
+            renderSelectedDevice();
+          }
+        },
+        (err) => {
+          console.error("Live watch error:", err);
+          stopAutoWatch();
+        }
+      );
+
+      autoWatchTimer = setTimeout(() => {
+        stopAutoWatch();
+        showToast("Live auto-sync paused after 15m to save Firebase quota.");
+      }, AUTO_WATCH_MAX_MS);
+    }
+
+    function ensureMap(lat, lng) {
+      const safeLat = typeof lat === "number" && !Number.isNaN(lat) ? lat : 23.8103;
+      const safeLng = typeof lng === "number" && !Number.isNaN(lng) ? lng : 90.4125;
+      if (!map) {
+        map = L.map("map").setView([safeLat, safeLng], 16);
+        satelliteLayer = L.tileLayer(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          { maxZoom: 19, attribution: "Esri Satellite" }
+        );
+        streetLayer = L.tileLayer(
+          "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          { maxZoom: 19, attribution: "&copy; OpenStreetMap" }
+        );
+        satelliteLayer.addTo(map);
+        marker = L.circleMarker([safeLat, safeLng], {
+          radius: 9,
+          fillColor: "#0f766e",
+          color: "#ffffff",
+          weight: 3,
+          fillOpacity: 1
+        }).addTo(map);
+      } else {
+        marker.setLatLng([safeLat, safeLng]);
+        map.panTo([safeLat, safeLng]);
+      }
+      setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "Unknown";
+      const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(date.getTime())) return "Unknown";
+      return date.toLocaleString();
+    }
+
+    function renderDeviceList() {
+      el("deviceCount").textContent = String(devices.length);
+      const chips = el("deviceChips");
+      chips.replaceChildren();
+
+      if (devices.length === 0) {
+        el("noDevicesText").classList.remove("hidden");
+        el("devicePanel").classList.add("hidden");
+        selectedDeviceCode = null;
+        stopAutoWatch();
+        return;
+      }
+
+      el("noDevicesText").classList.add("hidden");
+      if (!selectedDeviceCode || !devices.some((d) => d.deviceCode === selectedDeviceCode)) {
+        selectedDeviceCode = devices[0].deviceCode;
+      }
+
+      devices.forEach((dev) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (dev.deviceCode === selectedDeviceCode ? " active" : "");
+        btn.textContent = `${dev.deviceName || "Device"} (${dev.deviceCode})`;
+        btn.onclick = () => {
+          selectedDeviceCode = dev.deviceCode;
+          renderDeviceList();
+          renderSelectedDevice();
+          const d = getSelectedDevice();
+          if (d && ((d.liveRequestedUntilMs || 0) > Date.now() || d.trackingMode === "LIVE")) {
+            startAutoWatch(d.deviceCode);
+          } else {
+            stopAutoWatch();
+          }
+        };
+        chips.appendChild(btn);
+      });
+
+      renderSelectedDevice();
+    }
+
+    function getSelectedDevice() {
+      return devices.find((d) => d.deviceCode === selectedDeviceCode) || null;
+    }
+
+    function renderSelectedDevice() {
+      const dev = getSelectedDevice();
+      if (!dev) {
+        el("devicePanel").classList.add("hidden");
+        return;
+      }
+      el("devicePanel").classList.remove("hidden");
+
+      const now = Date.now();
+      const isOwner = currentUser && dev.ownerUid === currentUser.uid;
+      const isLiveActive = dev.trackingMode === "LIVE" || (dev.liveRequestedUntilMs || 0) > now;
+      const isSirenActive = (dev.remoteSirenUntilMs || 0) > now;
+      const isLostActive = Boolean(dev.lostModeActive);
+
+      el("devTitle").textContent = dev.deviceName || "Tracked Phone";
+      el("devCodeSub").textContent = `ID: ${dev.deviceCode}` + (isOwner ? " • Owner" : " • Viewer");
+      el("batteryBadge").textContent = `${dev.batteryPercent ?? 0}% Battery`;
+
+      const modeBadge = el("modeBadge");
+      if (isLiveActive) {
+        modeBadge.textContent = dev.liveStationary ? "Live • Stationary (35s)" : "Live (8s)";
+        modeBadge.className = "pill pill-warn";
+      } else {
+        modeBadge.textContent = dev.trackingActive ? "Idle (4h Guard)" : "Cloud Sync Off";
+        modeBadge.className = "pill pill-ok";
+      }
+
+      el("fakePowerBadge").classList.toggle("hidden", !dev.fakePowerOffActive);
+      el("updatedAtText").textContent = `Last update: ${formatTime(dev.updatedAt)}`;
+
+      // SIM Alert
+      const simType = dev.simAlertType || "";
+      if (simType) {
+        el("simAlertBox").classList.remove("hidden");
+        el("simAlertHeading").textContent =
+          simType === "NEW_SIM_INSERTED" ? "New Untrusted SIM Detected!" : "SIM Ejected Alert";
+        const alertWhen = dev.simAlertAtMs ? ` • ${formatTime(dev.simAlertAtMs)}` : "";
+        el("simAlertBody").textContent = `${dev.simAlertMessage || simType}${alertWhen}`;
+      } else {
+        el("simAlertBox").classList.add("hidden");
+      }
+
+      // Map
+      const hasCoords =
+        typeof dev.latitude === "number" &&
+        typeof dev.longitude === "number" &&
+        (dev.latitude !== 0 || dev.longitude !== 0);
+      if (hasCoords) {
+        ensureMap(dev.latitude, dev.longitude);
+        el("gpsCoordsText").textContent = `GPS: ${dev.latitude.toFixed(6)}, ${dev.longitude.toFixed(6)}`;
+        el("openGmapsLink").href = `https://maps.google.com/?q=${dev.latitude},${dev.longitude}`;
+        el("openGmapsLink").classList.remove("hidden");
+      } else {
+        ensureMap(23.8103, 90.4125);
+        el("gpsCoordsText").textContent = "No GPS fix uploaded yet.";
+        el("openGmapsLink").classList.add("hidden");
+      }
+
+      // Buttons
+      el("toggleLiveBtn").textContent = isLiveActive
+        ? "Stop Live Tracking (Return to 4h Idle)"
+        : "Start Live 8s Tracking (15m)";
+      el("toggleSirenBtn").textContent = isSirenActive
+        ? "Stop Emergency Siren"
+        : "Ring Emergency Siren (3m)";
+
+      el("lostModeBadge").classList.toggle("hidden", !isLostActive);
+      el("clearLostModeBtn").classList.toggle("hidden", !isLostActive);
+      if (dev.lostModeMessage && !el("lostMessageInput").matches(":focus")) {
+        el("lostMessageInput").value = dev.lostModeMessage;
+      }
+      if (dev.lostModeContact && !el("lostContactInput").matches(":focus")) {
+        el("lostContactInput").value = dev.lostModeContact;
+      }
+
+      el("unlinkSection").classList.toggle("hidden", isOwner);
+    }
+
+    async function loadAuthorizedDevices(autoWatchIfLive = true) {
+      if (!currentUser) return;
+      try {
+        const q = query(
+          collection(db, COLLECTION_TRACKED_DEVICES),
+          where("authorizedUids", "array-contains", currentUser.uid)
+        );
+        const snap = await getDocs(q);
+        devices = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderDeviceList();
+        const selected = getSelectedDevice();
+        if (
+          autoWatchIfLive &&
+          selected &&
+          ((selected.liveRequestedUntilMs || 0) > Date.now() || selected.trackingMode === "LIVE")
+        ) {
+          startAutoWatch(selected.deviceCode);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "Failed to load devices.");
+      }
+    }
+
+    async function refreshSingleDevice() {
+      const dev = getSelectedDevice();
+      if (!dev || !currentUser) return;
+      try {
+        const snap = await getDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode));
+        if (snap.exists()) {
+          const updated = { id: snap.id, ...snap.data() };
+          const idx = devices.findIndex((d) => d.deviceCode === updated.deviceCode);
+          if (idx >= 0) devices[idx] = updated;
+          renderSelectedDevice();
+          showToast("Synced latest status.");
+        }
+      } catch (err) {
+        showToast(err.message || "Sync failed.");
+      }
+    }
+
+    // Event handlers
+    el("googleSignInBtn").onclick = async () => {
+      showAuthError("");
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-browser") {
+          await signInWithRedirect(auth, googleProvider);
+        } else if (err.code === "auth/unauthorized-domain") {
+          showAuthError("Domain not authorized yet. Add dopartner001-art.github.io in Firebase Console -> Authentication -> Settings -> Authorized domains.");
+        } else {
+          showAuthError(err.message || "Google Sign-In failed.");
+        }
+      }
+    };
+
+    el("signOutBtn").onclick = async () => {
+      stopAutoWatch();
+      devices = [];
+      selectedDeviceCode = null;
+      await signOut(auth);
+    };
+
+    el("pairDeviceBtn").onclick = async () => {
+      if (!currentUser) return;
+      const deviceCode = el("deviceIdInput").value.trim();
+      const pairingCode = el("pairingCodeInput").value.trim();
+      if (!/^[a-zA-Z0-9_-]{3,64}$/.test(deviceCode)) {
+        showToast("Enter a valid Device ID (3-64 letters/numbers/hyphens).");
+        return;
+      }
+      if (pairingCode.length < 6 || pairingCode.length > 32) {
+        showToast("Pairing Code must be 6-32 characters.");
+        return;
+      }
+
+      const btn = el("pairDeviceBtn");
+      btn.disabled = true;
+      try {
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, deviceCode), {
+          authorizedUids: arrayUnion(currentUser.uid),
+          lastPairingCodeAttempt: pairingCode,
+          liveRequestedUntilMs: Date.now() + DEFAULT_LIVE_WINDOW_MS,
+          updatedAt: serverTimestamp()
+        });
+        selectedDeviceCode = deviceCode;
+        el("pairingCodeInput").value = "";
+        await loadAuthorizedDevices(false);
+        startAutoWatch(deviceCode);
+        showToast("Device linked! Live tracking requested.");
+      } catch (err) {
+        console.error(err);
+        showToast(
+          err.code === "permission-denied"
+            ? "Wrong Device ID or Pairing Code."
+            : err.message || "Could not link device."
+        );
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    el("refreshListBtn").onclick = () => loadAuthorizedDevices(false);
+    el("refreshDeviceBtn").onclick = () => refreshSingleDevice();
+
+    el("toggleAutoWatchBtn").onclick = () => {
+      stopAutoWatch();
+      showToast("Live auto-sync paused. Use Sync Now anytime.");
+    };
+
+    el("toggleLayerBtn").onclick = () => {
+      if (!map) return;
+      if (isSatellite) {
+        map.removeLayer(satelliteLayer);
+        streetLayer.addTo(map);
+        el("toggleLayerBtn").textContent = "Satellite View";
+      } else {
+        map.removeLayer(streetLayer);
+        satelliteLayer.addTo(map);
+        el("toggleLayerBtn").textContent = "Street View";
+      }
+      isSatellite = !isSatellite;
+    };
+
+    el("recenterMapBtn").onclick = () => {
+      const dev = getSelectedDevice();
+      if (dev && typeof dev.latitude === "number" && typeof dev.longitude === "number") {
+        ensureMap(dev.latitude, dev.longitude);
+      }
+    };
+
+    el("toggleLiveBtn").onclick = async () => {
+      const dev = getSelectedDevice();
+      if (!dev) return;
+      const isLive = dev.trackingMode === "LIVE" || (dev.liveRequestedUntilMs || 0) > Date.now();
+      const targetUntil = isLive ? 0 : Date.now() + DEFAULT_LIVE_WINDOW_MS;
+      try {
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode), {
+          liveRequestedUntilMs: targetUntil,
+          updatedAt: serverTimestamp()
+        });
+        if (targetUntil > 0) {
+          startAutoWatch(dev.deviceCode);
+          showToast("Live 8s tracking started (15m auto-off).");
+        } else {
+          stopAutoWatch();
+          await refreshSingleDevice();
+          showToast("Returned to 4h Idle mode.");
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to update Live mode.");
+      }
+    };
+
+    el("toggleSirenBtn").onclick = async () => {
+      const dev = getSelectedDevice();
+      if (!dev) return;
+      const isSiren = (dev.remoteSirenUntilMs || 0) > Date.now();
+      const targetUntil = isSiren ? 0 : Date.now() + DEFAULT_SIREN_WINDOW_MS;
+      try {
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode), {
+          remoteSirenUntilMs: targetUntil,
+          updatedAt: serverTimestamp()
+        });
+        await refreshSingleDevice();
+        showToast(targetUntil > 0 ? "Emergency Siren triggered!" : "Siren stopped.");
+      } catch (err) {
+        showToast(err.message || "Failed to send siren command.");
+      }
+    };
+
+    el("enableLostModeBtn").onclick = async () => {
+      const dev = getSelectedDevice();
+      if (!dev) return;
+      const msg = (el("lostMessageInput").value.trim() || "This phone is lost. Please contact the owner.").slice(0, 200);
+      const contact = el("lostContactInput").value.trim().slice(0, 40);
+      try {
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode), {
+          lostModeActive: true,
+          lostModeMessage: msg,
+          lostModeContact: contact,
+          updatedAt: serverTimestamp()
+        });
+        await refreshSingleDevice();
+        showToast("Lost Mode activated on device.");
+      } catch (err) {
+        showToast(err.message || "Failed to activate Lost Mode.");
+      }
+    };
+
+    el("clearLostModeBtn").onclick = async () => {
+      const dev = getSelectedDevice();
+      if (!dev) return;
+      try {
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode), {
+          lostModeActive: false,
+          lostModeMessage: "",
+          lostModeContact: "",
+          updatedAt: serverTimestamp()
+        });
+        el("lostMessageInput").value = "";
+        el("lostContactInput").value = "";
+        await refreshSingleDevice();
+        showToast("Lost Mode turned off.");
+      } catch (err) {
+        showToast(err.message || "Failed to clear Lost Mode.");
+      }
+    };
+
+    el("dismissSimAlertBtn").onclick = async () => {
+      const dev = getSelectedDevice();
+      if (!dev) return;
+      try {
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode), {
+          simAlertType: "",
+          simAlertMessage: "",
+          simAlertAtMs: 0,
+          updatedAt: serverTimestamp()
+        });
+        await refreshSingleDevice();
+        showToast("SIM alert dismissed.");
+      } catch (err) {
+        showToast(err.message || "Could not dismiss SIM alert.");
+      }
+    };
+
+    el("unlinkDeviceBtn").onclick = async () => {
+      const dev = getSelectedDevice();
+      if (!dev || !currentUser || dev.ownerUid === currentUser.uid) return;
+      try {
+        stopAutoWatch();
+        await updateDoc(doc(db, COLLECTION_TRACKED_DEVICES, dev.deviceCode), {
+          authorizedUids: arrayRemove(currentUser.uid),
+          updatedAt: serverTimestamp()
+        });
+        devices = devices.filter((d) => d.deviceCode !== dev.deviceCode);
+        selectedDeviceCode = null;
+        renderDeviceList();
+        showToast("Device unlinked.");
+      } catch (err) {
+        showToast(err.message || "Could not unlink device.");
+      }
+    };
+
+    // Auth init
+    getRedirectResult(auth).catch((err) => {
+      if (err) showAuthError(err.message || "Redirect sign-in error.");
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        el("authCard").classList.add("hidden");
+        el("portalSection").classList.remove("hidden");
+        el("userControls").classList.remove("hidden");
+        el("userEmailBadge").textContent = user.email || user.displayName || "Signed In";
+        await loadAuthorizedDevices(true);
+      } else {
+        stopAutoWatch();
+        el("authCard").classList.remove("hidden");
+        el("portalSection").classList.add("hidden");
+        el("userControls").classList.add("hidden");
+        el("userEmailBadge").textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>
